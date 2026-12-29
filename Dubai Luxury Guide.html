@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dubai Luxury Guide | Tour Places, Hotels & Restaurants</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        dubai: {
+                            navy: '#0B132B',
+                            slate: '#1C2541',
+                            card: '#131C35',
+                            gold: '#D4AF37',
+                            goldLight: '#F3D27A',
+                            goldDark: '#AA8620',
+                            sand: '#F8F5F0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom animations for seamless multi-page transitions */
+        .page-section {
+            display: none;
+            animation: fadeSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Subtle gold gradient text */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #F3D27A 0%, #D4AF37 50%, #AA8620 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B132B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 9999px;
+        }
+        /* Card image zoom effect */
+        .img-zoom {
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .group:hover .img-zoom {
+            transform: scale(1.07);
+        }
+    </style>
+</head>
+<body class="bg-dubai-navy text-gray-100 font-sans antialiased min-h-screen flex flex-col selection:bg-dubai-gold selection:text-dubai-navy">
+
+    <!-- ==================== STICKY TOP NAVIGATION ==================== -->
+    <header class="sticky top-0 z-50 bg-dubai-navy/90 backdrop-blur-md border-b border-dubai-gold/20 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo -->
+                <button onclick="navigateTo('places')" class="flex items-center gap-3 group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-dubai-goldLight via-dubai-gold to-dubai-goldDark flex items-center justify-center text-dubai-navy shadow-md group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-crown text-lg"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-serif text-xl font-bold tracking-wide text-white leading-none">DUBAI<span class="text-dubai-gold">.</span></span>
+                        <span class="block text-[10px] uppercase tracking-[0.2em] text-dubai-goldLight/80 mt-0.5">Luxury Guide</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-2 bg-dubai-slate/60 p-1.5 rounded-full border border-white/10">
+                    <button id="nav-places" onclick="navigateTo('places')" class="nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 flex items-center gap-2">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>1. Tour Places</span>
+                    </button>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-dubai-gold/60"></i>
+                    <button id="nav-hotels" onclick="navigateTo('hotels')" class="nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 flex items-center gap-2">
+                        <i class="fa-solid fa-hotel"></i>
+                        <span>2. Best Hotels</span>
+                    </button>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-dubai-gold/60"></i>
+                    <button id="nav-restaurants" onclick="navigateTo('restaurants')" class="nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 flex items-center gap-2">
+                        <i class="fa-solid fa-utensils"></i>
+                        <span>3. Restaurants</span>
+                    </button>
+                </nav>
+
+                <!-- Loop Indicator Badge (Desktop) -->
+                <div class="hidden lg:flex items-center gap-2 text-xs text-gray-400 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
+                    <i class="fa-solid fa-arrows-rotate text-dubai-gold"></i>
+                    <span>3-Page Connected Loop</span>
+                </div>
+
+                <!-- Mobile Menu Toggle -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-dubai-slate border border-white/10 text-dubai-gold hover:bg-dubai-card transition-colors" aria-label="Toggle menu">
+                    <i class="fa-solid fa-bars text-lg" id="mobile-menu-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden bg-dubai-slate border-t border-white/10 px-4 py-4 space-y-2">
+            <button onclick="navigateTo('places'); toggleMobileMenu()" class="mobile-nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all" data-page="places">
+                <span class="flex items-center gap-3"><i class="fa-solid fa-compass text-dubai-gold"></i> 1. Best Tour Places in Dubai</span>
+                <i class="fa-solid fa-arrow-right text-xs opacity-60"></i>
+            </button>
+            <button onclick="navigateTo('hotels'); toggleMobileMenu()" class="mobile-nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all" data-page="hotels">
+                <span class="flex items-center gap-3"><i class="fa-solid fa-hotel text-dubai-gold"></i> 2. Best Hotels in Dubai</span>
+                <i class="fa-solid fa-arrow-right text-xs opacity-60"></i>
+            </button>
+            <button onclick="navigateTo('restaurants'); toggleMobileMenu()" class="mobile-nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all" data-page="restaurants">
+                <span class="flex items-center gap-3"><i class="fa-solid fa-utensils text-dubai-gold"></i> 3. Best Restaurants in Dubai</span>
+                <i class="fa-solid fa-arrow-right text-xs opacity-60"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="flex-grow">
+
+        <!-- ================================================================
+             PAGE 1: BEST TOUR PLACES IN DUBAI (HOME PAGE)
+             ================================================================ -->
+        <section id="page-places" class="page-section active">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden border-b border-dubai-gold/20">
+                <div class="absolute inset-0">
+                    <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1800&q=80" 
+                         alt="Dubai Skyline at Sunset" 
+                         onerror="handleImgError(this, 'Dubai+Skyline')"
+                         class="w-full h-full object-cover opacity-35">
+                    <div class="absolute inset-0 bg-gradient-to-t from-dubai-navy via-dubai-navy/70 to-dubai-navy/40"></div>
+                </div>
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 text-center">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-dubai-gold/15 border border-dubai-gold/40 text-dubai-goldLight text-xs font-semibold uppercase tracking-widest mb-6">
+                        <i class="fa-solid fa-location-dot"></i> Page 1 of 3 &bull; Home
+                    </span>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
+                        Best Tour Places in <span class="text-gold-gradient">Dubai</span>
+                    </h1>
+                    <p class="max-w-2xl mx-auto text-gray-300 text-base sm:text-lg leading-relaxed mb-8">
+                        Discover record-breaking skyscrapers, golden Arabian deserts, and futuristic wonders in the jewel of the UAE.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <button onclick="document.getElementById('places-grid').scrollIntoView({behavior:'smooth'})" class="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-down text-dubai-gold"></i> Explore Attractions
+                        </button>
+                        <button onclick="navigateTo('hotels')" class="px-7 py-3 rounded-full bg-gradient-to-r from-dubai-goldLight via-dubai-gold to-dubai-goldDark text-dubai-navy font-semibold text-sm shadow-lg shadow-dubai-gold/20 hover:shadow-dubai-gold/40 hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                            Go to Best Hotels <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attractions Grid -->
+            <div id="places-grid" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <p class="text-dubai-gold text-xs uppercase tracking-widest font-semibold mb-1">Iconic Landmarks</p>
+                        <h2 class="font-serif text-3xl font-bold text-white">Must-Visit Attractions</h2>
+                    </div>
+                    <p class="text-sm text-gray-400">Showing 6 curated destinations</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7" id="places-cards-container">
+                    <!-- Populated via JavaScript for clean maintainability -->
+                </div>
+
+                <!-- Page 1 -> Page 2 Bottom Loop CTA -->
+                <div class="mt-16 rounded-3xl bg-gradient-to-r from-dubai-slate via-dubai-card to-dubai-slate border border-dubai-gold/30 p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden">
+                    <div class="absolute -top-24 -right-24 w-64 h-64 bg-dubai-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <span class="text-xs font-semibold uppercase tracking-widest text-dubai-goldLight block mb-3">Next Stop in Your Journey</span>
+                    <h3 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-4">Ready for a Luxury Stay?</h3>
+                    <p class="text-gray-300 max-w-xl mx-auto mb-8 text-sm sm:text-base">
+                        After exploring Dubai's most iconic attractions, step into world-famous 5-star and 7-star hospitality.
+                    </p>
+                    <button onclick="navigateTo('hotels')" class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-dubai-goldLight via-dubai-gold to-dubai-goldDark text-dubai-navy font-bold text-base shadow-xl shadow-dubai-gold/20 hover:scale-105 transition-all">
+                        <i class="fa-solid fa-hotel"></i>
+                        <span>Explore Best Hotels in Dubai</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 2: BEST HOTELS IN DUBAI
+             ================================================================ -->
+        <section id="page-hotels" class="page-section">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden border-b border-dubai-gold/20">
+                <div class="absolute inset-0">
+                    <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1800&q=80" 
+                         alt="Luxury Dubai Hotel Suite" 
+                         onerror="handleImgError(this, 'Dubai+Hotels')"
+                         class="w-full h-full object-cover opacity-35">
+                    <div class="absolute inset-0 bg-gradient-to-t from-dubai-navy via-dubai-navy/75 to-dubai-navy/40"></div>
+                </div>
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 text-center">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-dubai-gold/15 border border-dubai-gold/40 text-dubai-goldLight text-xs font-semibold uppercase tracking-widest mb-6">
+                        <i class="fa-solid fa-hotel"></i> Page 2 of 3 &bull; Stays
+                    </span>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
+                        Best Hotels in <span class="text-gold-gradient">Dubai</span>
+                    </h1>
+                    <p class="max-w-2xl mx-auto text-gray-300 text-base sm:text-lg leading-relaxed mb-8">
+                        From sail-shaped ultra-luxury icons on the ocean to sleek downtown towers overlooking the Burj Khalifa.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <button onclick="navigateTo('places')" class="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left text-dubai-gold"></i> Back to Tour Places
+                        </button>
+                        <button onclick="navigateTo('restaurants')" class="px-7 py-3 rounded-full bg-gradient-to-r from-dubai-goldLight via-dubai-gold to-dubai-goldDark text-dubai-navy font-semibold text-sm shadow-lg shadow-dubai-gold/20 hover:shadow-dubai-gold/40 hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                            Go to Best Restaurants <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hotels Grid -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <p class="text-dubai-gold text-xs uppercase tracking-widest font-semibold mb-1">Curated Hospitality</p>
+                        <h2 class="font-serif text-3xl font-bold text-white">Top Luxury & Comfort Stays</h2>
+                    </div>
+                    <p class="text-sm text-gray-400">Approximate nightly rates in USD</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7" id="hotels-cards-container">
+                    <!-- Populated via JavaScript -->
+                </div>
+
+                <!-- Page 2 -> Page 3 Bottom Loop CTA -->
+                <div class="mt-16 rounded-3xl bg-gradient-to-r from-dubai-slate via-dubai-card to-dubai-slate border border-dubai-gold/30 p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden">
+                    <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-dubai-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <span class="text-xs font-semibold uppercase tracking-widest text-dubai-goldLight block mb-3">Final Stop in the Loop</span>
+                    <h3 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-4">Time for Fine Dining?</h3>
+                    <p class="text-gray-300 max-w-xl mx-auto mb-8 text-sm sm:text-base">
+                        Dine above the clouds, underwater beside coral reefs, or in traditional Arabian courtyards.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <button onclick="navigateTo('places')" class="px-6 py-4 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-gray-200 font-medium text-sm transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-house text-dubai-gold"></i> Home (Tour Places)
+                        </button>
+                        <button onclick="navigateTo('restaurants')" class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-dubai-goldLight via-dubai-gold to-dubai-goldDark text-dubai-navy font-bold text-base shadow-xl shadow-dubai-gold/20 hover:scale-105 transition-all">
+                            <i class="fa-solid fa-utensils"></i>
+                            <span>Explore Best Restaurants in Dubai</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 3: BEST RESTAURANTS IN DUBAI
+             ================================================================ -->
+        <section id="page-restaurants" class="page-section">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden border-b border-dubai-gold/20">
+                <div class="absolute inset-0">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1800&q=80" 
+                         alt="Fine Dining Restaurant in Dubai" 
+                         onerror="handleImgError(this, 'Dubai+Dining')"
+                         class="w-full h-full object-cover opacity-35">
+                    <div class="absolute inset-0 bg-gradient-to-t from-dubai-navy via-dubai-navy/75 to-dubai-navy/40"></div>
+                </div>
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 text-center">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-dubai-gold/15 border border-dubai-gold/40 text-dubai-goldLight text-xs font-semibold uppercase tracking-widest mb-6">
+                        <i class="fa-solid fa-utensils"></i> Page 3 of 3 &bull; Dining
+                    </span>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
+                        Best Restaurants in <span class="text-gold-gradient">Dubai</span>
+                    </h1>
+                    <p class="max-w-2xl mx-auto text-gray-300 text-base sm:text-lg leading-relaxed mb-8">
+                        Savor Michelin-starred gastronomy, sky-high lounges, underwater seafood feasts, and authentic Emirati flavors.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <button onclick="navigateTo('hotels')" class="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left text-dubai-gold"></i> Back to Hotels
+                        </button>
+                        <button onclick="navigateTo('places')" class="px-7 py-3 rounded-full bg-gradient-to-r from-dubai-goldLight via-dubai-gold to-dubai-goldDark text-dubai-navy font-semibold text-sm shadow-lg shadow-dubai-gold/20 hover:shadow-dubai-gold/40 hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i> Back to Tour Places (Home)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restaurants Grid -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <p class="text-dubai-gold text-xs uppercase tracking-widest font-semibold mb-1">Culinary Excellence</p>
+                        <h2 class="font-serif text-3xl font-bold text-white">Signature Dining Experiences</h2>
+                    </div>
+                    <p class="text-sm text-gray-400">From sky-high fine dining to heritage cafés</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7" id="restaurants-cards-container">
+                    <!-- Populated via JavaScript -->
+                </div>
+
+                <!-- Page 3 -> Page 1 Bottom Loop CTA -->
+                <div class="mt-16 rounded-3xl bg-gradient-to-r from-dubai-slate via-dubai-card to-dubai-slate border border-dubai-gold/30 p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden">
+                    <div class="absolute -top-24 -left-24 w-64 h-64 bg-dubai-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <span class="text-xs font-semibold uppercase tracking-widest text-dubai-goldLight block mb-3">Complete the Loop</span>
+                    <h3 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-4">Return to Best Tour Places</h3>
+                    <p class="text-gray-300 max-w-xl mx-auto mb-8 text-sm sm:text-base">
+                        You have completed the full Dubai luxury loop: Tour Places &rarr; Hotels &rarr; Restaurants. Ready to head back to the beginning?
+                    </p>
+                    <button onclick="navigateTo('places')" class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-dubai-goldLight via-dubai-gold to-dubai-goldDark text-dubai-navy font-bold text-base shadow-xl shadow-dubai-gold/20 hover:scale-105 transition-all">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Back to Best Tour Places in Dubai</span>
+                        <i class="fa-solid fa-compass"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-dubai-card border-t border-white/10 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-crown text-dubai-gold"></i>
+                <span class="font-serif text-sm text-white">Dubai Luxury Guide</span>
+                <span>&copy; 2026</span>
+            </div>
+            <div class="flex items-center gap-3 flex-wrap justify-center">
+                <button onclick="navigateTo('places')" class="hover:text-dubai-gold transition-colors">1. Tour Places</button>
+                <span class="text-dubai-gold/40">&rarr;</span>
+                <button onclick="navigateTo('hotels')" class="hover:text-dubai-gold transition-colors">2. Best Hotels</button>
+                <span class="text-dubai-gold/40">&rarr;</span>
+                <button onclick="navigateTo('restaurants')" class="hover:text-dubai-gold transition-colors">3. Best Restaurants</button>
+                <span class="text-dubai-gold/40">&rarr;</span>
+                <button onclick="navigateTo('places')" class="hover:text-dubai-gold transition-colors">Home</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT DATA & NAVIGATION LOGIC ==================== -->
+    <script>
+        // Data for Page 1: Best Tour Places in Dubai
+        const tourPlacesData = [
+            {
+                title: "Burj Khalifa",
+                tag: "World's Tallest Tower",
+                bestTime: "Sunset (5:00 PM – 7:00 PM)",
+                image: "https://images.unsplash.com/photo-1582672060674-bc2bd808a8b5?auto=format&fit=crop&w=900&q=80",
+                description: "Stand atop the world's tallest building at 828 meters and admire breathtaking 360-degree views of Dubai's skyline and desert.",
+                highlights: ["At The Top Level 124/125", "Sky Lounge Level 148", "Fountain Views"]
+            },
+            {
+                title: "The Dubai Mall",
+                tag: "Shopping & Entertainment",
+                bestTime: "Afternoon to Evening",
+                image: "https://images.unsplash.com/photo-1546412414-e1885259563a?auto=format&fit=crop&w=900&q=80",
+                description: "One of the world's largest malls featuring 1,200+ luxury stores, a massive underwater aquarium, an ice rink, and choreographed fountains.",
+                highlights: ["Dubai Aquarium", "Dubai Fountain Show", "Luxury Fashion Avenue"]
+            },
+            {
+                title: "Palm Jumeirah",
+                tag: "Man-Made Island",
+                bestTime: "Late Afternoon",
+                image: "https://images.unsplash.com/photo-1597659840241-37e2b9c2f55f?auto=format&fit=crop&w=900&q=80",
+                description: "An iconic palm-tree-shaped archipelago stretching into the Arabian Gulf, home to lavish resorts, beach clubs, and scenic boardwalks.",
+                highlights: ["The View at The Palm", "Palm Monorail", "Private Beaches"]
+            },
+            {
+                title: "Arabian Desert Safari",
+                tag: "Adventure & Culture",
+                bestTime: "3:30 PM – 9:00 PM",
+                image: "https://images.unsplash.com/photo-1451337516015-6b6e9a44a8a3?auto=format&fit=crop&w=900&q=80",
+                description: "Experience thrilling 4x4 dune bashing over golden sand dunes, camel rides, sandboarding, and a starlit Bedouin BBQ dinner.",
+                highlights: ["Dune Bashing", "Camel Riding", "Live Tanoura & BBQ"]
+            },
+            {
+                title: "Dubai Marina",
+                tag: "Waterfront Lifestyle",
+                bestTime: "Evening (7:00 PM onwards)",
+                image: "https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=900&q=80",
+                description: "A dazzling canal city lined with sleek skyscrapers, superyachts, waterfront promenades, and vibrant evening dining spots.",
+                highlights: ["Luxury Yacht Cruise", "Marina Walk", "Ain Dubai Views"]
+            },
+            {
+                title: "Museum of the Future",
+                tag: "Architectural Icon",
+                bestTime: "Morning (10:00 AM)",
+                image: "https://images.unsplash.com/photo-1643904736472-8b77e93ca3d7?auto=format&fit=crop&w=900&q=80",
+                description: "A torus-shaped steel marvel covered in Arabic calligraphy showcasing immersive exhibits on AI, space travel, and future ecosystems.",
+                highlights: ["Calligraphy Facade", "Space Station 2071", "Interactive Exhibits"]
+            }
+        ];
+
+        // Data for Page 2: Best Hotels in Dubai
+        const hotelsData = [
+            {
+                name: "Burj Al Arab Jumeirah",
+                rating: "7-Star Icon",
+                location: "Umm Suqeim Beach",
+                price: "$1,400+ / night",
+                image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=900&q=80",
+                description: "The world's most iconic sail-shaped hotel featuring duplex suites, private butler service, helipad transfers, and golden interiors."
+            },
+            {
+                name: "Atlantis, The Palm",
+                rating: "5-Star Resort",
+                location: "Palm Jumeirah Crescent",
+                price: "$450+ / night",
+                image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80",
+                description: "A mythical ocean-themed resort offering complimentary access to Aquaventure Waterpark, The Lost Chambers Aquarium, and private beaches."
+            },
+            {
+                name: "Armani Hotel Dubai",
+                rating: "5-Star Luxury",
+                location: "Burj Khalifa, Downtown",
+                price: "$650+ / night",
+                image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80",
+                description: "Personally designed by Giorgio Armani inside the Burj Khalifa, blending minimalist Italian elegance with direct Dubai Mall access."
+            },
+            {
+                name: "Address Downtown",
+                rating: "5-Star Comfort",
+                location: "Downtown Dubai",
+                price: "$480+ / night",
+                image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=80",
+                description: "Renowned for its infinity pool overlooking the Burj Khalifa and Dubai Fountain, offering plush suites and world-class spa facilities."
+            },
+            {
+                name: "Jumeirah Beach Hotel",
+                rating: "5-Star Family",
+                location: "Jumeirah Beach",
+                price: "$390+ / night",
+                image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80",
+                description: "Shaped like a breaking wave, this vibrant beachfront resort provides sweeping views of Burj Al Arab and direct waterpark access."
+            },
+            {
+                name: "One&Only The Palm",
+                rating: "5-Star Boutique",
+                location: "West Crescent, Palm Jumeirah",
+                price: "$850+ / night",
+                image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80",
+                description: "An intimate, serene sanctuary with Moorish-inspired architecture, lush private gardens, and exclusive boat taxi access to Dubai Marina."
+            }
+        ];
+
+        // Data for Page 3: Best Restaurants in Dubai
+        const restaurantsData = [
+            {
+                name: "At.mosphere",
+                cuisine: "Modern European",
+                location: "Level 122, Burj Khalifa",
+                dish: "Wagyu Tenderloin & Gold Leaf Desserts",
+                vibe: "Sky-High Luxury",
+                image: "https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=900&q=80"
+            },
+            {
+                name: "Ossiano",
+                cuisine: "Fine Dining Seafood",
+                location: "Atlantis, The Palm",
+                dish: "Underwater Tasting Menu",
+                vibe: "Submerged Aquarium",
+                image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80"
+            },
+            {
+                name: "Zuma Dubai",
+                cuisine: "Contemporary Japanese",
+                location: "DIFC (Financial Centre)",
+                dish: "Miso-Marinated Black Cod",
+                vibe: "Chic Izakaya",
+                image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=900&q=80"
+            },
+            {
+                name: "Pierchic",
+                cuisine: "Italian Coastal",
+                location: "Jumeirah Al Qasr Pier",
+                dish: "Handmade Lobster Tagliolini",
+                vibe: "Romantic Overwater",
+                image: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80"
+            },
+            {
+                name: "Al Fanar Restaurant",
+                cuisine: "Authentic Emirati",
+                location: "Dubai Festival City",
+                dish: "Machboos Samak & Luqaimat",
+                vibe: "1960s Heritage",
+                image: "https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=900&q=80"
+            },
+            {
+                name: "Arabian Tea House",
+                cuisine: "Traditional Middle Eastern",
+                location: "Al Fahidi Historical District",
+                dish: "Emirati Breakfast Tray & Mint Tea",
+                vibe: "Serene Courtyard",
+                image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80"
+            }
+        ];
+
+        // Graceful fallback if any remote image fails to load
+        function handleImgError(img, label) {
+            img.onerror = null;
+            img.src = `https://placehold.co/900x600/131C35/D4AF37?text=${label}`;
+        }
+
+        // Render Page 1 Cards
+        function renderPlaces() {
+            const container = document.getElementById('places-cards-container');
+            container.innerHTML = tourPlacesData.map(item => `
+                <article class="group bg-dubai-card rounded-2xl overflow-hidden border border-white/10 hover:border-dubai-gold/50 shadow-xl transition-all duration-300 flex flex-col">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="${item.image}" alt="${item.title}" onerror="handleImgError(this, '${encodeURIComponent(item.title)}')" class="w-full h-full object-cover img-zoom">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dubai-card via-transparent to-transparent"></div>
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-dubai-navy/85 backdrop-blur-sm border border-dubai-gold/40 text-dubai-goldLight text-[11px] font-semibold">
+                            ${item.tag}
+                        </span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-serif text-2xl font-bold text-white group-hover:text-dubai-goldLight transition-colors mb-2">${item.title}</h3>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-4 flex-grow">${item.description}</p>
+                        <div class="flex items-center gap-2 text-xs text-dubai-goldLight/90 bg-dubai-slate/60 px-3 py-2 rounded-lg border border-white/5 mb-4">
+                            <i class="fa-regular fa-clock text-dubai-gold"></i>
+                            <span><strong class="text-white">Best Time:</strong> ${item.bestTime}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${item.highlights.map(h => `<span class="text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-gray-300 border border-white/10">${h}</span>`).join('')}
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Render Page 2 Cards
+        function renderHotels() {
+            const container = document.getElementById('hotels-cards-container');
+            container.innerHTML = hotelsData.map(hotel => `
+                <article class="group bg-dubai-card rounded-2xl overflow-hidden border border-white/10 hover:border-dubai-gold/50 shadow-xl transition-all duration-300 flex flex-col">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="${hotel.image}" alt="${hotel.name}" onerror="handleImgError(this, '${encodeURIComponent(hotel.name)}')" class="w-full h-full object-cover img-zoom">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dubai-card via-transparent to-transparent"></div>
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-dubai-navy/85 backdrop-blur-sm border border-dubai-gold/40 text-dubai-goldLight text-[11px] font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-star text-dubai-gold text-[10px]"></i> ${hotel.rating}
+                        </span>
+                        <span class="absolute bottom-3 right-3 px-3 py-1 rounded-lg bg-dubai-gold text-dubai-navy text-xs font-bold shadow">
+                            ${hotel.price}
+                        </span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-serif text-2xl font-bold text-white group-hover:text-dubai-goldLight transition-colors mb-1">${hotel.name}</h3>
+                        <p class="text-xs text-dubai-goldLight/80 flex items-center gap-1.5 mb-3">
+                            <i class="fa-solid fa-location-dot text-dubai-gold"></i> ${hotel.location}
+                        </p>
+                        <p class="text-gray-300 text-sm leading-relaxed flex-grow">${hotel.description}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Render Page 3 Cards
+        function renderRestaurants() {
+            const container = document.getElementById('restaurants-cards-container');
+            container.innerHTML = restaurantsData.map(rest => `
+                <article class="group bg-dubai-card rounded-2xl overflow-hidden border border-white/10 hover:border-dubai-gold/50 shadow-xl transition-all duration-300 flex flex-col">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="${rest.image}" alt="${rest.name}" onerror="handleImgError(this, '${encodeURIComponent(rest.name)}')" class="w-full h-full object-cover img-zoom">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dubai-card via-transparent to-transparent"></div>
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-dubai-navy/85 backdrop-blur-sm border border-dubai-gold/40 text-dubai-goldLight text-[11px] font-semibold">
+                            ${rest.cuisine}
+                        </span>
+                        <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-sm text-gray-200 text-[11px]">
+                            <i class="fa-solid fa-sparkles text-dubai-gold mr-1"></i> ${rest.vibe}
+                        </span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-serif text-2xl font-bold text-white group-hover:text-dubai-goldLight transition-colors mb-1">${rest.name}</h3>
+                        <p class="text-xs text-dubai-goldLight/80 flex items-center gap-1.5 mb-4">
+                            <i class="fa-solid fa-location-dot text-dubai-gold"></i> ${rest.location}
+                        </p>
+                        <div class="mt-auto bg-dubai-slate/70 border border-white/5 rounded-xl p-3 text-xs text-gray-300">
+                            <span class="block text-dubai-gold font-semibold uppercase tracking-wider text-[10px] mb-1">Signature Dish</span>
+                            ${rest.dish}
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Seamless multi-page navigation controller
+        function navigateTo(pageKey) {
+            const pages = ['places', 'hotels', 'restaurants'];
+            if (!pages.includes(pageKey)) return;
+
+            // Update active page visibility
+            pages.forEach(p => {
+                const section = document.getElementById(`page-${p}`);
+                const navBtn = document.getElementById(`nav-${p}`);
+
+                if (p === pageKey) {
+                    section.classList.add('active');
+                    if (navBtn) {
+                        navBtn.className = 'nav-btn px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 flex items-center gap-2 bg-gradient-to-r from-dubai-goldLight via-dubai-gold to-dubai-goldDark text-dubai-navy shadow-md';
+                    }
+                } else {
+                    section.classList.remove('active');
+                    if (navBtn) {
+                        navBtn.className = 'nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 flex items-center gap-2 text-gray-300 hover:text-white hover:bg-white/5';
+                    }
+                }
+            });
+
+            // Highlight active mobile button
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.page === pageKey) {
+                    btn.className = 'mobile-nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold bg-dubai-gold/20 border border-dubai-gold/40 text-white transition-all';
+                } else {
+                    btn.className = 'mobile-nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-gray-300 hover:bg-white/5 transition-all';
+                }
+            });
+
+            // Scroll smoothly to top when switching pages
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Toggle mobile drawer
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            const isHidden = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden');
+            icon.className = isHidden ? 'fa-solid fa-xmark text-lg' : 'fa-solid fa-bars text-lg';
+        }
+
+        // Initialize application
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPlaces();
+            renderHotels();
+            renderRestaurants();
+            navigateTo('places');
+        });
+    </script>
+</body>
+</html>
